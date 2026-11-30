@@ -130,17 +130,40 @@ WSGI_APPLICATION = 'Unify.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'unifyofficial',
-        'USER': 'root',
-        'PASSWORD': 'root',
-        'HOST': 'localhost',
-        'PORT': 3306,
-    }
-}
+# Database Configuration
 
+USE_TIDB = os.getenv("USE_TIDB", "False").lower() == "true"
+
+if USE_TIDB:
+    # Production Database - TiDB Cloud
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.getenv('TIDB_DATABASE', 'unifyofficial'),
+            'USER': os.getenv('TIDB_USER'),
+            'PASSWORD': os.getenv('TIDB_PASSWORD'),
+            'HOST': os.getenv('TIDB_HOST'),
+            'PORT': os.getenv('TIDB_PORT', '4000'),
+            'OPTIONS': {
+                'ssl': {
+                    'ca': os.getenv('TIDB_SSL_CA') or str(BASE_DIR / 'certs' / 'ca_new.pem'),
+                },
+            },
+        }
+    }
+
+else:
+    # Local Development Database - MySQL
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': 'unifyofficial',
+            'USER': 'root',
+            'PASSWORD': os.getenv('MYSQL_PASSWORD'),
+            'HOST': 'localhost',
+            'PORT': 3306,
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
