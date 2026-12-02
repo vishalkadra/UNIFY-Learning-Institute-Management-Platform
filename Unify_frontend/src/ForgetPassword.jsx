@@ -1,9 +1,7 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import API, { getApiError } from "./api";
-
 
 function ForgetPassword() {
   const navigate = useNavigate();
@@ -17,10 +15,17 @@ function ForgetPassword() {
     setLoading(true);
 
     try {
-      // Send OTP to the backend
-      await API.post("/forgot-password/", { email });
-      // OTP sent successfully → navigate to VerifyOTP page, passing email
-      navigate("/verify-otp", { state: { email } });
+      await API.post("/otp/send/", {
+        email,
+        purpose: "password_reset",
+      });
+
+      navigate("/verify-otp", {
+        state: {
+          email,
+          purpose: "password_reset",
+        },
+      });
     } catch (err) {
       console.error(err);
       setError(getApiError(err, "Failed to send OTP. Please try again."));
@@ -31,16 +36,26 @@ function ForgetPassword() {
 
   return (
     <div className="auth-shell">
-      <form className="form-card" style={{ maxWidth: "440px", width: "100%" }} onSubmit={handleSubmit}>
+      <form
+        className="form-card"
+        style={{ maxWidth: "440px", width: "100%" }}
+        onSubmit={handleSubmit}
+      >
         <div className="text-center mb-4">
           <span className="icon-badge icon-badge--lg auth-card-icon" aria-hidden="true">
             <KeyRound size={30} />
           </span>
           <h3 className="mb-1">Forgot Password</h3>
-          <p className="text-muted small mb-0">Enter your email to receive an OTP</p>
+          <p className="text-muted small mb-0">
+            Enter your email to receive an OTP
+          </p>
         </div>
 
-        {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
+        {error && (
+          <div className="alert alert-danger py-2" role="alert">
+            {error}
+          </div>
+        )}
 
         <div className="mb-4">
           <label htmlFor="email" className="form-label">
