@@ -27,6 +27,7 @@ import ManageOnlineClasses from "./ManageOnlineClasses";
 import ManageNotifications from "./ManageNotifications";
 import ManageEnrollments from "./ManageEnrollments";
 import PaymentPage from "./PaymentPage";
+import ResetPassword from "./ResetPassword";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <BrowserRouter>
@@ -167,6 +168,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <Route
         path="/forgot-password"
         element={<ForgetPassword />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
       />
 
     </Routes>

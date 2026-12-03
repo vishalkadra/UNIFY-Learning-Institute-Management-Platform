@@ -1,9 +1,7 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { KeyRound } from "lucide-react";
 import API, { getApiError } from "./api";
-
 
 function ForgetPassword() {
   const navigate = useNavigate();
@@ -17,10 +15,12 @@ function ForgetPassword() {
     setLoading(true);
 
     try {
-      // Send OTP to the backend
-      await API.post("/forgot-password/", { email });
-      // OTP sent successfully → navigate to VerifyOTP page, passing email
-      navigate("/verify-otp", { state: { email } });
+      await API.post("/otp/send/", {
+        email,
+        purpose: "password_reset",
+      });
+
+      navigate("/reset-password", { state: { email } });
     } catch (err) {
       console.error(err);
       setError(getApiError(err, "Failed to send OTP. Please try again."));
