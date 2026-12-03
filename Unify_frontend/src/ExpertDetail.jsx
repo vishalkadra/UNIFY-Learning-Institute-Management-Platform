@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
-import { getApiError } from "./api";
+import API, { API_BASE_URL, getApiError } from "./api";
 import { Reveal, Tilt3D } from "./motion3d";
 import {
   ArrowLeft,
@@ -22,8 +21,10 @@ function ExpertDetail() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    axios
-      .get(`http://127.0.0.1:8000/experts/${id}/`)
+    setLoading(true);
+    setError("");
+
+    API.get(`/experts/${id}/`)
       .then((response) => {
         setExpert(response.data);
         setLoading(false);
@@ -43,13 +44,14 @@ function ExpertDetail() {
       return image;
     }
 
-    return `http://127.0.0.1:8000${image}`;
+    return `${API_BASE_URL.replace(/\/$/, "")}${image}`;
   };
 
   // Skills ko split karke array me convert karne ke liye
   const getSkillsArray = (skills) => {
     if (!skills) return [];
     if (Array.isArray(skills)) return skills;
+
     return skills
       .split(",")
       .map((skill) => skill.trim())
@@ -92,7 +94,6 @@ function ExpertDetail() {
 
   return (
     <div className="container page-body" style={{ maxWidth: "1000px" }}>
-      {/* Navigation Button */}
       <button
         className="btn btn-light border shadow-sm mb-4"
         onClick={() => navigate("/experts")}
@@ -101,13 +102,10 @@ function ExpertDetail() {
         Back to Experts
       </button>
 
-      {/* Main Expert Card */}
       <div className="card overflow-hidden">
-        {/* Header Banner */}
         <div className="expert-banner" />
 
         <div className="card-body p-4 p-md-5 expert-profile">
-          {/* Profile Header */}
           <div className="text-center mb-5">
             {imageUrl ? (
               <img
@@ -116,7 +114,11 @@ function ExpertDetail() {
                 className="expert-avatar expert-avatar--xl"
               />
             ) : (
-              <div className="expert-avatar expert-avatar--xl expert-avatar--empty mx-auto" role="img" aria-label={expert.name}>
+              <div
+                className="expert-avatar expert-avatar--xl expert-avatar--empty mx-auto"
+                role="img"
+                aria-label={expert.name}
+              >
                 <UserRound size={70} aria-hidden="true" />
               </div>
             )}
@@ -131,9 +133,7 @@ function ExpertDetail() {
 
           <hr className="my-4" />
 
-          {/* Details Grid */}
           <Reveal className="row g-4">
-            {/* Qualification */}
             <div className="col-md-6">
               <Tilt3D className="detail-tile" maxTilt={5}>
                 <div className="detail-tile__head">
@@ -146,33 +146,26 @@ function ExpertDetail() {
               </Tilt3D>
             </div>
 
-            {/* Experience */}
             <div className="col-md-6">
               <Tilt3D className="detail-tile" maxTilt={5}>
                 <div className="detail-tile__head">
                   <Clock size={20} aria-hidden="true" />
                   <span>Experience</span>
                 </div>
-                <p className="mb-0">
-                  {expert.experience || "N/A"}
-                </p>
+                <p className="mb-0">{expert.experience || "N/A"}</p>
               </Tilt3D>
             </div>
 
-            {/* Expertise */}
             <div className="col-md-6">
               <Tilt3D className="detail-tile" maxTilt={5}>
                 <div className="detail-tile__head">
                   <Award size={20} aria-hidden="true" />
                   <span>Primary Expertise</span>
                 </div>
-                <p className="mb-0">
-                  {expert.expertise || "N/A"}
-                </p>
+                <p className="mb-0">{expert.expertise || "N/A"}</p>
               </Tilt3D>
             </div>
 
-            {/* Skills */}
             <div className="col-md-6">
               <Tilt3D className="detail-tile" maxTilt={5}>
                 <div className="detail-tile__head">
